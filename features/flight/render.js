@@ -422,6 +422,7 @@ function drawEdgeGuidance(ctx, w, h, markers) {
   const maxX = w - 34;
   const minY = 118;
   const maxY = h - 178;
+  const labels = [];
 
   for (const m of markers) {
     if (m.type === 'event' && s.cleared[m.id]) continue;
@@ -469,9 +470,17 @@ function drawEdgeGuidance(ctx, w, h, markers) {
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = ix > w * 0.68 ? 'right' : ix < w * 0.32 ? 'left' : 'center';
     const labelX = ix > w * 0.68 ? ix - 11 : ix < w * 0.32 ? ix + 11 : ix;
-    const labelY = iy < minY + 14 ? iy + 16 : iy - 10;
+    let labelY = iy < minY + 14 ? iy + 16 : iy - 10;
     const shortName = m.name.replace('Jump Gate · ', 'Gate ').replace(' Beacon', '');
-    ctx.fillText(`${shortName} ${Math.round(dist)}m`, labelX, labelY);
+    const label = `${shortName} ${Math.round(dist)}m`;
+    const width = ctx.measureText(label).width;
+    const left = labelX - (ctx.textAlign === 'right' ? width : ctx.textAlign === 'center' ? width / 2 : 0);
+    const right = left + width;
+    while (labels.some(box => left < box.right + 4 && right > box.left - 4 && Math.abs(labelY - box.y) < 13)) {
+      labelY += iy < cy ? 14 : -14;
+    }
+    labels.push({ left, right, y: labelY });
+    ctx.fillText(label, labelX, labelY);
     ctx.restore();
   }
 }
@@ -557,7 +566,8 @@ export function drawSector(ctx, w, h, t, runtime) {
     const boxW = 248;
     const boxH = 30;
     const bx = w / 2 - boxW / 2;
-    const by = 114;
+    const hud = document.getElementById('hud');
+    const by = hud.offsetTop + hud.offsetHeight + 8;
     ctx.beginPath();
     ctx.roundRect(bx, by, boxW, boxH, 8);
     ctx.fill();

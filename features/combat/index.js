@@ -5,7 +5,7 @@ import { drawBattle } from './render.js';
 let battle = null;
 let sequence = 0;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
-const alive = (ship) => ship.hull > 0;
+const alive = (ship) => ship?.hull > 0;
 
 function makeActor(id, side, x, y, hull, shield, guns, fleetIndex = -1) {
   return { id, side, x, y, hull, maxHull: hull, shield, maxShield: shield, guns,
@@ -26,8 +26,8 @@ function syncFleet() {
 
 export function start(type = 'skirmish') {
   const patrol = type === 'patrol';
-  const key = `${patrol ? 'patrol' : 'skirmish'}-${s.sector}`;
-  if (s.cleared[key]) return;
+  const key = `${patrol ? 'patrol' : 'skirmish'}${s.sector}`;
+  if (battle || s.cleared[key]) return false;
   sequence += 1;
   const player = s.fleet.map((ship, i) => {
     const wedge = s.formation !== 'line';
@@ -39,7 +39,7 @@ export function start(type = 'skirmish') {
     return actor;
   });
   const enemies = patrol
-    ? [makeActor('raider-1', 'enemy', -100, -130, 110, 30, 11), makeActor('raider-2', 'enemy', 105, -145, 110, 30, 11), makeActor('raider-3', 'enemy', 0, -235, 125, 35, 12)]
+    ? [makeActor('raider-1', 'enemy', -100, -130, 110, 30, 11), makeActor('raider-2', 'enemy', 105, -145, 110, 30, 11), makeActor('raider-3', 'enemy', 0, -176, 125, 35, 12)]
     : [makeActor('raider-1', 'enemy', -94, -120, 72, 18, 8), makeActor('raider-2', 'enemy', 94, -135, 72, 18, 8)];
   const allies = patrol
     ? [makeActor('patrol-1', 'ally', -155, 110, 125, 40, 15), makeActor('patrol-2', 'ally', 155, 112, 125, 40, 15)]
@@ -47,6 +47,11 @@ export function start(type = 'skirmish') {
   battle = { id: sequence, type: patrol ? 'patrol' : 'skirmish', key, player, enemies, allies,
     beams: [], sparks: [], selected: 0, elapsed: 0, burstCooldown: 0, ending: false, paid: false };
   emit('sfx', 'battle');
+  return true;
+}
+
+export function clearBattle() {
+  battle = null;
 }
 
 function damage(target, amount, from) {
@@ -55,6 +60,9 @@ function damage(target, amount, from) {
   target.shield -= absorbed;
   const hullDamage = amount - absorbed;
   target.hull = Math.max(0, target.hull - hullDamage);
+  if (!alive(target) && target === battle.enemies[battle.selected]) {
+    battle.selected = battle.enemies.findIndex(alive);
+  }
   target.hit = 0.16;
   target.flash = 1;
   battle.beams.push({ x1: from.x, y1: from.y, x2: target.x, y2: target.y,
@@ -117,7 +125,7 @@ export function tick(dt) {
   battle.beams = battle.beams.filter((beam) => (beam.ttl -= step) > 0);
   battle.sparks = battle.sparks.filter((spark) => (spark.ttl -= step) > 0);
   if (battle.enemies.every((actor) => !alive(actor))) return finish(true);
-  if (battle.player.every((actor) => !alive(actor))) return finish(false);
+  if (!alive(battle.player[0])) return finish(false);
   return null;
 }
 
@@ -125,10 +133,8 @@ export function draw(ctx, w, h, t) {
   if (battle) drawBattle(ctx, w, h, t, battle);
 }
 
-export function target(x, y) {
+export function target(sx, sy) {
   if (!battle) return null;
-  const sx = x - (typeof innerWidth === 'number' ? innerWidth / 2 : 195);
-  const sy = y - (typeof innerHeight === 'number' ? innerHeight / 2 : 422);
   const actor = battle.enemies.filter(alive).sort((a, b) => Math.hypot(a.x - sx, a.y - sy) - Math.hypot(b.x - sx, b.y - sy))[0];
   if (actor && Math.hypot(actor.x - sx, actor.y - sy) < 68) battle.selected = battle.enemies.indexOf(actor);
   return battle.enemies[battle.selected] || null;

@@ -390,6 +390,7 @@ function acceptContract(planet, contractId) {
   addLog('Charter', `Accepted contract: ${tpl.title}.`, `accept_${tpl.id}`);
   emit('sfx', 'charter');
   emit('toast', `Contract accepted: ${tpl.title}`);
+  reconcileBounties();
   return {
     title: 'Contract Accepted',
     text: `${tpl.summary} Reward on completion: ${tpl.rewardCredits} Credits and ${tpl.rewardGlory} Glory.`,
@@ -444,6 +445,14 @@ export function buy(planetId, id) {
   if (id.startsWith('contract:turnin:')) return turnInContract(planet, id.slice(16));
   if (id.startsWith('contract:abandon:')) return abandonContract(id.slice(17));
   return null;
+}
+
+export function reconcileBounties() {
+  for (const contract of s.contracts) {
+    if (contract.kind === 'bounty' && contract.status === 'active' && s.cleared[contract.target]) {
+      advance(contract.target.replace(/\d+$/, ''), contract.target);
+    }
+  }
 }
 
 export function advance(kind, id) {

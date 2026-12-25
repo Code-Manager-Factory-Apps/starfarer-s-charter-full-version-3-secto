@@ -125,6 +125,7 @@ export function bind() {
     padEl.addEventListener('pointercancel', resetStick);
   }
 
+  window.addEventListener('blur', clearInput);
   window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
   });

@@ -146,29 +146,21 @@ export function drawBattle(ctx, w, h, t, battle) {
   });
   ctx.restore();
 
-  const top = 94;
-  const title = battle.type === 'patrol' ? 'PATROL ENGAGEMENT' : 'RAIDER SKIRMISH';
-  ctx.textAlign = 'center';
-  ctx.font = '700 11px system-ui, sans-serif';
-  ctx.fillStyle = battle.type === 'patrol' ? patrol : hostile;
-  ctx.fillText(title, cx, top);
-  ctx.font = '10px system-ui, sans-serif';
-  ctx.fillStyle = '#94a3b8';
-  ctx.fillText(`${battle.enemies.filter((a) => a.hull > 0).length} HOSTILE CONTACTS`, cx, top + 16);
+  // The combat bar displays the encounter and live contact count.
   ctx.textAlign = 'left';
   ctx.fillStyle = 'rgba(8,15,28,.76)';
   ctx.strokeStyle = 'rgba(148,163,184,.2)';
   ctx.beginPath();
-  ctx.roundRect(16, h - 174, w - 32, 54, 12);
+  ctx.roundRect(16, h - 204, w - 32, 64, 12);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#e2e8f0';
   ctx.font = '600 11px system-ui, sans-serif';
-  ctx.fillText('FLEET STATUS', 29, h - 153);
+  ctx.fillText('FLEET STATUS', 29, h - 185);
   ctx.font = '10px system-ui, sans-serif';
   const status = battle.player.map((a) => `${a.fleetIndex === 0 ? 'Flagship' : `Escort ${a.fleetIndex}`} ${Math.round(a.hull)} / ${Math.round(a.maxHull)} hull`).join('   ·   ');
   ctx.fillStyle = '#94a3b8';
-  ctx.fillText(status.slice(0, 110), 29, h - 135);
+  ctx.fillText(status, 29, h - 168, w - 58);
   ctx.fillStyle = '#64748b';
-  ctx.fillText('Tap a raider to target · FIRE launches a coordinated burst', 29, h - 123);
+  ctx.fillText('Tap a raider to target · FIRE launches a coordinated burst', 29, h - 152, w - 58);
 }

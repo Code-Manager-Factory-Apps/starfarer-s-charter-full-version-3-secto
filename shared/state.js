@@ -106,6 +106,13 @@ function normalize(raw) {
     key: cleanText(entry.key).slice(0, 100),
   })) : defaults.log;
   const contracts = Array.isArray(raw.contracts) ? raw.contracts.slice(0, 100).map(cloneData) : [];
+  const cleared = cleanMap(raw.cleared, 'boolean');
+  for (const key of Object.keys(cleared)) {
+    if (/^(skirmish|patrol)-[0-2]$/.test(key)) {
+      if (cleared[key]) cleared[key.replace('-', '')] = true;
+      delete cleared[key];
+    }
+  }
   const ending = raw.ending === null || raw.ending === undefined ? null : cleanText(raw.ending, '').slice(0, 40) || null;
   return {
     sector,
@@ -117,7 +124,7 @@ function normalize(raw) {
     formation: raw.formation === 'line' ? 'line' : 'wedge',
     flags: cleanMap(raw.flags, 'boolean'),
     progress: cleanMap(raw.progress, 'integer'),
-    cleared: cleanMap(raw.cleared, 'boolean'),
+    cleared,
     log,
     contracts,
     granted: Boolean(raw.granted),

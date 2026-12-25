@@ -151,7 +151,9 @@
   /* Combat Banner */
   #combat-bar {
     position: absolute;
-    top: calc(108px + var(--safe-top));
+    top: calc(138px + var(--safe-top));
+    width: max-content;
+    max-width: calc(100% - 16px);
     left: 50%;
     transform: translateX(-50%);
     background: rgba(127, 29, 29, 0.9);
@@ -166,8 +168,10 @@
     z-index: 10;
   }
   #combat-bar.visible { display: flex; }
+  #combat-bar.visible ~ #controls :is(#joystick-pad, #btn-land) { visibility: hidden; }
+  #combat-bar.visible ~ #toast { bottom: calc(216px + var(--safe-bottom)); }
   #btn-retreat {
-    min-height: 30px;
+    min-height: 44px;
     padding: 3px 10px;
     border-radius: 99px;
     border: 1px solid rgba(255,255,255,0.35);
@@ -279,7 +283,9 @@
     pointer-events: none;
     transition: opacity 0.25s ease;
     z-index: 18;
-    white-space: nowrap;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    text-align: center;
   }
   #toast.show { opacity: 1; }
 
@@ -442,7 +448,6 @@
   .ship-row { padding: 10px 0; border-top: 1px solid var(--border); }
   .ship-stats { color: var(--muted); font-size: 12px; margin-top: 4px; }
   #menu-subpanel { margin-top: 14px; }
-  #btn-retreat { min-height: 36px; }
   @media (max-width: 360px) {
     #hud { left: 6px; right: 6px; gap: 4px; }
     .hud-left { min-width: 150px; padding: 7px; }
@@ -450,3 +455,4 @@
     #scanner { width: 62px; height: 62px; }
     #controls { padding: 0 14px; }
   }
+  .top-btn[hidden] { display: none; }
